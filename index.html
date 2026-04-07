@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>BioGuardian - Tactical Health Suite | 5 Interfaces</title>
+  <!-- Fonts & Libraries -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: radial-gradient(ellipse at 30% 20%, #0a0f1e, #03050b);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Inter', sans-serif;
+      padding: 20px;
+    }
+    /* Premium Phone Frame */
+    .phone-frame {
+      width: 400px;
+      height: 780px;
+      background: #09090b;
+      border-radius: 52px;
+      box-shadow: 0 40px 55px rgba(0, 0, 0, 0.7), 0 0 0 6px #3f3f46, 0 0 0 12px #18181b;
+      overflow: hidden;
+      position: relative;
+    }
+    .dynamic-island {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 35px;
+      background: #0c0c10;
+      border-radius: 30px;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+      border: 0.5px solid #2a2a35;
+    }
+    .app-scroll {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 52px 12px 20px 12px;
+      scroll-behavior: smooth;
+      background: #f0f4f8;
+    }
+    .app-scroll::-webkit-scrollbar { width: 4px; }
+    .app-scroll::-webkit-scrollbar-track { background: #e2e8f0; }
+    .app-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+
+    /* ========= HOME SCREEN WITH 5 ICONS ========= */
+    .home-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+      gap: 28px;
+      padding: 20px 0;
+    }
+    .home-header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .home-header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #cbd5e1, #a5f3fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .interface-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      width: 100%;
+      padding: 0 8px;
+    }
+    .interface-icon {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border-radius: 28px;
+      padding: 20px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid #334155;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    }
+    .interface-icon:active { transform: scale(0.96); }
+    .interface-icon i { font-size: 42px; margin-bottom: 12px; display: block; }
+    .interface-icon span { color: white; font-weight: 600; font-size: 14px; }
+    .interface-icon p { font-size: 11px; color: #94a3b8; margin-top: 6px; }
+
+    /* Dashboard Container (hidden by default, shown when interface active) */
+    .dashboard-container {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 10px 16px;
+      border-radius: 40px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .back-home-btn {
+      background: #1e293b;
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .interface-title {
+      font-weight: 800;
+      font-size: 18px;
+      color: #0f172a;
+    }
+    .card {
+      background: white;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      margin-bottom: 4px;
+    }
+    .section-header {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 14px;
+      border-left: 4px solid #10b981;
+      padding-left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .metric-bubble { background: #f1f5f9; border-radius: 20px; padding: 12px; text-align: center; }
+    .risk-level { font-size: 24px; font-weight: 800; padding: 12px; border-radius: 60px; text-align: center; }
+    .alert-list { max-height: 130px; overflow-y: auto; }
+    .alert-item { background: #fff7ed; border-radius: 16px; padding: 10px; margin: 6px 0; font-size: 12px; border-left: 4px solid #f97316; }
+    canvas.small-canvas { height: 80px; width: 100%; margin-top: 10px; }
+    .history-item { background: #f8fafc; border-radius: 14px; padding: 8px 12px; margin: 6px 0; font-size: 12px; display: flex; justify-content: space-between; }
+    .sustain-score { background: #064e3b; color: white; }
+    .map-placeholder { background: #1e293b; border-radius: 24px; height: 140px; position: relative; overflow: hidden; background-image: radial-gradient(circle at 20% 30%, #334155 1.5px, transparent 1px); background-size: 20px 20px; }
+    .hotzone { position: absolute; bottom: 12px; left: 12px; background: #ef4444cc; backdrop-filter: blur(4px); padding: 6px 12px; border-radius: 40px; font-size: 11px; color: white; }
+    .safezone { position: absolute; top: 12px; right: 12px; background: #10b981cc; backdrop-filter: blur(4px); padding: 6px 12px; border-radius: 40px; font-size: 11px; }
+    .ai-prediction { background: #eef2ff; border-radius: 20px; padding: 14px; font-weight: 500; }
+    .bottom-tabs { display: flex; gap: 8px; justify-content: space-around; background: white; padding: 8px 12px; border-radius: 40px; margin-top: 8px; }
+    .tab-btn { background: transparent; border: none; padding: 8px; border-radius: 30px; font-size: 12px; font-weight: 600; cursor: pointer; color: #475569; }
+    .tab-btn.active { background: #10b98120; color: #047857; }
+  </style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="dynamic-island"></div>
+  <div class="app-scroll" id="appScroll">
+    <!-- HOME SCREEN WITH 5 INTERFACES - BioGuardian Branding -->
+    <div id="homeScreen" class="home-screen">
+      <div class="home-header">
+        <h1><i class="fas fa-shield-virus"></i> BioGuardian</h1>
+        <p style="color:#94a3b8; font-size:13px;">5 tactical interfaces | Soldier Health & Environment</p>
+      </div>
+      <div class="interface-grid">
+        <div class="interface-icon" data-interface="dashboard">
+          <i class="fas fa-tachometer-alt" style="color:#3b82f6;"></i>
+          <span>LIVE DASH</span>
+          <p>Vitals & Environment</p>
+        </div>
+        <div class="interface-icon" data-interface="risk">
+          <i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i>
+          <span>RISK ANALYZER</span>
+          <p>Threat Levels</p>
+        </div>
+        <div class="interface-icon" data-interface="history">
+          <i class="fas fa-history" style="color:#8b5cf6;"></i>
+          <span>FORENSICS</span>
+          <p>Data History/Replay</p>
+        </div>
+        <div class="interface-icon" data-interface="ai">
+          <i class="fas fa-microchip" style="color:#06b6d4;"></i>
+          <span>AI COMMAND</span>
+          <p>Predictions + Alerts</p>
+        </div>
+        <div class="interface-icon" data-interface="sustainability" style="grid-column: span 2;">
+          <i class="fas fa-leaf" style="color:#10b981;"></i>
+          <span>ECO & MAP INTEL</span>
+          <p>Sustainability + Hot Zones</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= 5 INTERFACES DYNAMIC CONTENT (SINGLE CONTAINER) ========= -->
+    <div id="dynamicInterface" class="dashboard-container">
+      <div class="nav-bar">
+        <button class="back-home-btn" id="backHomeBtn"><i class="fas fa-arrow-left"></i> Home</button>
+        <span class="interface-title" id="interfaceTitle">Live Dashboard</span>
+        <div style="width:40px;"></div>
+      </div>
+      <div id="interfaceContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- SIMULATED SOLDIER DATA ENGINE (BioGuardian) ----------
+  let soldierData = {
+    hr: 76,        // bpm
+    spo2: 97,      // %
+    temp: 36.5,    // celsius
+    humidity: 48,  // %
+    aqi: 65        // air quality index
+  };
+  
+  let historyLogs = [];  // store past states
+  let hrTrend = [76, 75, 77, 76, 78, 77, 76];
+  let spo2Trend = [97, 96, 97, 97, 96, 95, 96];
+  let tempTrend = [36.5, 36.6, 36.4, 36.7, 36.5, 36.8, 36.6];
+  
+  let updateInterval = null;
+  let currentInterface = "dashboard";
+  let charts = {};
+
+  // Helper: compute risk level object
+  function computeRisk() {
+    let { hr, spo2, temp, aqi, humidity } = soldierData;
+    let score = 0;
+    if (hr > 110) score += 3;
+    else if (hr > 95) score += 2;
+    else if (hr < 55) score += 1;
+    if (spo2 < 88) score += 3;
+    else if (spo2 < 92) score += 2;
+    else if (spo2 < 94) score += 1;
+    if (temp > 39.2) score += 3;
+    else if (temp > 38.2) score += 2;
+    else if (temp > 37.8) score += 1;
+    if (aqi > 140) score += 2;
+    else if (aqi > 100) score += 1;
+    if (humidity > 72) score += 1;
+    let level = score >= 6 ? "DANGER" : (score >= 3 ? "WARNING" : "SAFE");
+    let color = level === "DANGER" ? "#dc2626" : (level === "WARNING" ? "#eab308" : "#22c55e");
+    let icon = level === "DANGER" ? "🔴" : (level === "WARNING" ? "🟡" : "🟢");
+    return { level, color, icon, score };
+  }
+
+  // generate alerts
+  function getAlerts() {
+    let alerts = [];
+    const { hr, spo2, temp, aqi, humidity } = soldierData;
+    if (temp > 38.2) alerts.push("🌡️ High temperature — move to shade, hydrate");
+    if (spo2 < 92) alerts.push("🫁 Low oxygen — check mask or altitude");
+    if (hr > 105) alerts.push("💓 Critical heart rate — immediate rest");
+    if (aqi > 100) alerts.push("😷 Poor air quality — use respirator");
+    if (temp > 37.5 && hr > 95) alerts.push("⚠️ Dehydration risk: rising HR + temp");
+    if (humidity > 68) alerts.push("💧 High humidity — increased heat strain");
+    if (alerts.length === 0) alerts.push("✅ All systems nominal");
+    return alerts.slice(0, 4);
+  }
+
+  // AI prediction text
+  function getAIPrediction() {
+    const { hr, temp, spo2, aqi } = soldierData;
+    if (hr > 100 && temp > 38) return "🚨 BioGuardian AI: Heat stress + cardiac overload — possible heatstroke within 30min";
+    if (spo2 < 91) return "🧬 BioGuardian Forecast: Hypoxia risk increasing, recommend oxygen therapy";
+    if (aqi > 120 && temp > 36.5) return "🌫️ BioGuardian AI: Toxic air + heat combo, respiratory distress predicted";
+    if (hr > 85 && temp > 37.2) return "💧 BioGuardian Predictive: early dehydration, increase fluid intake";
+    return "✅ BioGuardian AI analysis: stable, no immediate threat";
+  }
+
+  // sustainability + map info
+  function getSustainability() {
+    let base = 86;
+    if (soldierData.aqi > 100) base -= 12;
+    if (soldierData.temp > 37) base -= 7;
+    if (soldierData.humidity > 70) base -= 5;
+    if (soldierData.hr < 85) base += 3;
+    base = Math.min(98, Math.max(30, base));
+    return { score: base, text: `Eco-Index ${base}/100 | 💧 Water saved: ${Math.floor(8 + base/12)}L | Carbon: low` };
+  }
+
+  // add history snapshot
+  function addHistory() {
+    let timestamp = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    historyLogs.unshift({ ...soldierData, time: timestamp, risk: computeRisk().level });
+    if (historyLogs.length > 15) historyLogs.pop();
+  }
+
+  // simulate sensor update
+  function simulateUpdate() {
+    let newHR = soldierData.hr + (Math.random() - 0.5) * 3.2;
+    newHR = Math.min(145, Math.max(52, newHR));
+    let newO2 = soldierData.spo2 + (Math.random() - 0.5) * 1.4;
+    newO2 = Math.min(100, Math.max(85, newO2));
+    let newTemp = soldierData.temp + (Math.random() - 0.5) * 0.28;
+    newTemp = Math.min(41.0, Math.max(35.2, newTemp));
+    let newHum = soldierData.humidity + (Math.random() - 0.5) * 2.6;
+    newHum = Math.min(84, Math.max(28, newHum));
+    let newAQI = soldierData.aqi + (Math.random() - 0.5) * 9;
+    newAQI = Math.min(200, Math.max(28, newAQI));
+    
+    soldierData = {
+      hr: Math.round(newHR * 10)/10,
+      spo2: Math.round(newO2),
+      temp: Math.round(newTemp * 10)/10,
+      humidity: Math.round(newHum),
+      aqi: Math.round(newAQI)
+    };
+    hrTrend.push(soldierData.hr);
+    spo2Trend.push(soldierData.spo2);
+    tempTrend.push(soldierData.temp);
+    if(hrTrend.length > 20) hrTrend.shift();
+    if(spo2Trend.length > 20) spo2Trend.shift();
+    if(tempTrend.length > 20) tempTrend.shift();
+    addHistory();
+    renderCurrentInterface();
+  }
+
+  // chart helper
+  function initCharts() {
+    const ctxHr = document.getElementById('hrSpo2Chart');
+    if(ctxHr && charts.hrChart) charts.hrChart.destroy();
+    if(ctxHr) {
+      charts.hrChart = new Chart(ctxHr, {
+        type: 'line',
+        data: { labels: Array(hrTrend.length).fill(''), datasets: [
+          { label: 'Heart Rate (bpm)', data: [...hrTrend], borderColor: '#ef4444', tension: 0.3, fill: false, pointRadius: 2 },
+          { label: 'SpO2 (%)', data: [...spo2Trend], borderColor: '#3b82f6', tension: 0.3, fill: false, pointRadius: 2, yAxisID: 'y1' }
+        ]},
+        options: { responsive: true, maintainAspectRatio: true, scales: { y: { min: 50, max: 150 }, y1: { position: 'right', min: 70, max: 105, grid: { drawOnChartArea: false } } } }
+      });
+    }
+    const ctxTemp = document.getElementById('tempChart');
+    if(ctxTemp && charts.tempChart) charts.tempChart.destroy();
+    if(ctxTemp) {
+      charts.tempChart = new Chart(ctxTemp, { type: 'line', data: { labels: Array(tempTrend.length).fill(''), datasets: [{ label: 'Temperature (°C)', data: [...tempTrend], borderColor: '#f97316', tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: true, scales: { y: { min: 35, max: 41 } } } });
+    }
+  }
+
+  // ---------- RENDER EACH INTERFACE (5 distinct layouts) ----------
+  function renderDashboard() {
+    return `
+      <div class="card">
+        <div class="section-header"><i class="fas fa-heartbeat"></i> LIVE BIOMETRICS | BioGuardian</div>
+        <div class="grid-2">
+          <div class="metric-bubble"><i class="fas fa-heart"></i><br/><span style="font-size:28px; font-weight:800;">${soldierData.hr}</span><br/>bpm</div>
+          <div class="metric-bubble"><i class="fas fa-lungs"></i><br/><span style="font-size:28px; font-weight:800;">${soldierData.spo2}%</span><br/>SpO2</div>
+          <div class="metric-bubble"><i class="fas fa-thermometer-half"></i><br/><span style="font-size:28px; font-weight:800;">${soldierData.temp}°C</span><br/>Core Temp</div>
+          <div class="metric-bubble"><i class="fas fa-tint"></i><br/><span style="font-size:28px; font-weight:800;">${soldierData.humidity}%</span><br/>Humidity</div>
+          <div class="metric-bubble"><i class="fas fa-smog"></i><br/><span style="font-size:28px; font-weight:800;">${soldierData.aqi}</span><br/>AQI</div>
+        </div>
+        <canvas id="hrSpo2Chart" class="small-canvas"></canvas>
+      </div>
+      <div class="card">
+        <div class="section-header"><i class="fas fa-chart-line"></i> ENVIRONMENT TREND</div>
+        <canvas id="tempChart" class="small-canvas"></canvas>
+      </div>
+    `;
+  }
+
+  function renderRiskAnalyzer() {
+    const risk = computeRisk();
+    return `
+      <div class="card">
+        <div class="section-header"><i class="fas fa-exclamation-triangle"></i> THREAT ASSESSMENT</div>
+        <div class="risk-level" style="background:${risk.color}; color:${risk.level==='WARNING'?'#1e293b':'white'}">${risk.icon} ${risk.level} RISK (Score: ${risk.score})</div>
+        <p style="margin-top:12px;"><i class="fas fa-microphone-alt"></i> BioGuardian recommendation: ${risk.level==='DANGER'?'Evacuate immediately':(risk.level==='WARNING'?'Increase caution, monitor vitals':'Mission safe, continue patrol')}</p>
+      </div>
+      <div class="card">
+        <div class="section-header"><i class="fas fa-bell"></i> ACTIVE WARNINGS</div>
+        <div class="alert-list">${getAlerts().map(a=>`<div class="alert-item">⚠️ ${a}</div>`).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="section-header"><i class="fas fa-chart-simple"></i> VITAL THRESHOLDS</div>
+        <div>❤️ HR: ${soldierData.hr} bpm (Safe: 60-100)</div>
+        <div>🫁 SpO2: ${soldierData.spo2}% (Min safe: 92)</div>
+        <div>🌡️ Temp: ${soldierData.temp}°C (Warning >38°C)</div>
+      </div>
+    `;
+  }
+
+  function renderForensics() {
+    let historyHtml = historyLogs.length === 0 ? '<div>No data yet</div>' : historyLogs.slice(0,10).map(h => `
+      <div class="history-item">
+        <span>🕒 ${h.time}</span>
+        <span>❤️ ${h.hr}</span>
+        <span>🫁 ${h.spo2}%</span>
+        <span>🌡️ ${h.temp}°C</span>
+        <span>⚠️ ${h.risk}</span>
+      </div>
+    `).join('');
+    return `
+      <div class="card">
+        <div class="section-header"><i class="fas fa-database"></i> FORENSICS & DATA LOGS | BioGuardian Archive</div>
+        <div style="max-height:280px; overflow-y:auto;">${historyHtml}</div>
+        <button id="replayBtn" style="margin-top:12px; background:#1e293b; color:white; border:none; padding:8px; border-radius:40px; width:100%;"><i class="fas fa-play"></i> Replay Historical Data (animation)</button>
+        <button id="snapshotBtn" style="margin-top:8px; background:#475569; color:white; border:none; padding:8px; border-radius:40px; width:100%;"><i class="fas fa-camera"></i> Manual Snapshot</button>
+      </div>
+    `;
+  }
+
+  function renderAICommand() {
+    return `
+      <div class="card ai-prediction">
+        <div class="section-header"><i class="fas fa-microchip"></i> BioGuardian AI PREDICTION ENGINE</div>
+        <div style="font-size:18px; font-weight:700;">${getAIPrediction()}</div>
+        <hr style="margin:12px 0;">
+        <div><i class="fas fa-chart-line"></i> Real-time anomaly detection: ${soldierData.hr > 95 ? 'High HR anomaly' : (soldierData.spo2<93 ? 'Oxygen anomaly' : 'No anomalies')}</div>
+        <div><i class="fas fa-clock"></i> Next 15min forecast: ${soldierData.temp > 38 ? 'Heat stress escalation' : (soldierData.aqi > 100 ? 'Air quality degradation' : 'Stable conditions')}</div>
+      </div>
+      <div class="card">
+        <div class="section-header"><i class="fas fa-bell"></i> SMART NOTIFICATIONS</div>
+        <div class="alert-list">${getAlerts().slice(0,3).map(a=>`<div class="alert-item">🤖 ${a}</div>`).join('')}</div>
+      </div>
+    `;
+  }
+
+  function renderEcoMap() {
+    const sustain = getSustainability();
+    return `
+      <div class="card sustain-score" style="background:#064e3b; color:white;">
+        <div class="section-header" style="color:#bbf7d0;"><i class="fas fa-seedling"></i> BioGuardian SUSTAINABILITY SCORE</div>
+        <div style="font-size:36px; font-weight:800;">${sustain.score}<span style="font-size:16px;">/100</span></div>
+        <div>${sustain.text}</div>
+        <div style="margin-top:6px;">🔋 Energy efficiency: high | ♻️ Waste reduction active</div>
+      </div>
+      <div class="card">
+        <div class="section-header"><i class="fas fa-map-marked-alt"></i> TACTICAL MAP - SAFE / HOT ZONES</div>
+        <div class="map-placeholder">
+          <div class="hotzone"><i class="fas fa-fire"></i> HOT ZONE (${soldierData.aqi > 90 ? 'Pollution' : 'High Temp'}) ${soldierData.temp}°C</div>
+          <div class="safezone"><i class="fas fa-check-circle"></i> SAFE CORRIDOR</div>
+          <div style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:#000000aa; padding:2px 12px; border-radius:30px; font-size:10px; color:white;">Grid: ${soldierData.aqi > 100 ? 'ALPHA-9 (Caution)' : 'DELTA-2'}</div>
+        </div>
+        <p style="margin-top:8px; font-size:11px;"><i class="fas fa-location-dot"></i> Red zone: avoid prolonged exposure | Green: low risk | BioGuardian Intel</p>
+      </div>
+    `;
+  }
+
+  // main render switch
+  function renderCurrentInterface() {
+    const contentDiv = document.getElementById('interfaceContent');
+    if (!contentDiv) return;
+    let html = '';
+    if (currentInterface === 'dashboard') {
+      html = renderDashboard();
+      document.getElementById('interfaceTitle').innerHTML = '<i class="fas fa-tachometer-alt"></i> Live Dashboard';
+    } else if (currentInterface === 'risk') {
+      html = renderRiskAnalyzer();
+      document.getElementById('interfaceTitle').innerHTML = '<i class="fas fa-exclamation-triangle"></i> Risk Analyzer';
+    } else if (currentInterface === 'history') {
+      html = renderForensics();
+      document.getElementById('interfaceTitle').innerHTML = '<i class="fas fa-history"></i> Forensics';
+    } else if (currentInterface === 'ai') {
+      html = renderAICommand();
+      document.getElementById('interfaceTitle').innerHTML = '<i class="fas fa-microchip"></i> AI Command';
+    } else if (currentInterface === 'sustainability') {
+      html = renderEcoMap();
+      document.getElementById('interfaceTitle').innerHTML = '<i class="fas fa-leaf"></i> Eco & Map';
+    }
+    contentDiv.innerHTML = html;
+    // re-attach chart after render if dashboard
+    if (currentInterface === 'dashboard') {
+      setTimeout(() => { initCharts(); }, 50);
+    }
+    // attach history buttons
+    if (currentInterface === 'history') {
+      const replayBtn = document.getElementById('replayBtn');
+      const snapshotBtn = document.getElementById('snapshotBtn');
+      if (replayBtn) replayBtn.onclick = () => replayHistory();
+      if (snapshotBtn) snapshotBtn.onclick = () => { addHistory(); renderCurrentInterface(); };
+    }
+  }
+
+  // replay history feature (animation)
+  let replaying = false;
+  function replayHistory() {
+    if (replaying || historyLogs.length === 0) return;
+    replaying = true;
+    let copy = [...historyLogs].reverse();
+    let idx = 0;
+    let interval = setInterval(() => {
+      if (idx >= copy.length || currentInterface !== 'history') {
+        clearInterval(interval);
+        replaying = false;
+        renderCurrentInterface();
+        return;
+      }
+      const snap = copy[idx];
+      soldierData = { hr: snap.hr, spo2: snap.spo2, temp: snap.temp, humidity: soldierData.humidity, aqi: snap.aqi };
+      hrTrend.push(soldierData.hr); if(hrTrend.length>20) hrTrend.shift();
+      spo2Trend.push(soldierData.spo2); if(spo2Trend.length>20) spo2Trend.shift();
+      tempTrend.push(soldierData.temp); if(tempTrend.length>20) tempTrend.shift();
+      renderCurrentInterface();
+      idx++;
+    }, 700);
+  }
+
+  // navigation and live updates
+  function switchToInterface(interfaceId) {
+    currentInterface = interfaceId;
+    document.getElementById('homeScreen').style.display = 'none';
+    document.getElementById('dynamicInterface').style.display = 'flex';
+    renderCurrentInterface();
+    if (updateInterval) clearInterval(updateInterval);
+    updateInterval = setInterval(() => {
+      simulateUpdate();
+    }, 4000);
+  }
+
+  function goHome() {
+    document.getElementById('homeScreen').style.display = 'flex';
+    document.getElementById('dynamicInterface').style.display = 'none';
+    if (updateInterval) { clearInterval(updateInterval); updateInterval = null; }
+  }
+
+  // event listeners
+  document.querySelectorAll('.interface-icon').forEach(icon => {
+    icon.addEventListener('click', (e) => {
+      const iface = icon.getAttribute('data-interface');
+      if (iface) switchToInterface(iface);
+    });
+  });
+  document.getElementById('backHomeBtn').addEventListener('click', goHome);
+  
+  // initial data & start
+  for(let i=0;i<5;i++) addHistory();
+  goHome();
+</script>
+</body>
+</html>
